@@ -36,6 +36,7 @@
             if (active) target?.focus({ preventScroll: true });
             if (focus?.start != null && typeof target?.setSelectionRange === 'function') target.setSelectionRange(focus.start, focus.end);
             document.getElementById('directory-status').textContent = 'Directorio actualizado.';
+            document.dispatchEvent(new Event('user-directory:updated'));
         } catch (error) {
             if (current !== version || error.name === 'AbortError') return;
             root.removeAttribute('aria-busy');

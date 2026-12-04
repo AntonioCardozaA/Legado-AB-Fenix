@@ -6,10 +6,12 @@ use App\Http\Middleware\EnsureCustomPermissionAccess;
 use App\Http\Middleware\EnsurePasteurizadoraExcentricosCaptureAccess;
 use App\Http\Middleware\EnsurePasteurizadoraAccess;
 use App\Http\Middleware\EnsureTechnicianAccess;
+use App\Http\Middleware\StartWebSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -24,7 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [EnsureActiveAccount::class]);
+        $middleware->web(
+            append: [EnsureActiveAccount::class],
+            replace: [StartSession::class => StartWebSession::class],
+        );
 
         $middleware->redirectGuestsTo(fn (Request $request): string => route('login', absolute: false));
         $middleware->redirectUsersTo(function (Request $request): string {

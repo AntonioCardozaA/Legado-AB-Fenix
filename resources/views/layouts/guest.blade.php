@@ -24,5 +24,6 @@
     {{ $slot }}
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    @include('layouts.partials.user-presence')
 </body>
 </html>

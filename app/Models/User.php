@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 use Spatie\Permission\Traits\HasRoles;
@@ -85,10 +87,25 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'ultimo_acceso' => 'datetime',
             'password' => 'hashed',
             'activo' => 'boolean',
             'session_version' => 'integer',
         ];
+    }
+
+    public function scopeWithOnlineStatus(Builder $query): Builder
+    {
+        return $query->addSelect([
+            'is_online' => DB::table('user_presences')
+                ->selectRaw('1')
+                ->whereColumn('user_presences.user_id', 'users.id')
+                ->whereColumn('user_presences.session_version', 'users.session_version')
+                ->where('users.activo', true)
+                ->where('signed_out', false)
+                ->where('expires_at', '>', now()->timestamp)
+                ->limit(1),
+        ])->withCasts(['is_online' => 'boolean']);
     }
 
     protected static function booted(): void

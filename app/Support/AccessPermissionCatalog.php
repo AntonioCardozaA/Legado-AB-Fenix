@@ -510,7 +510,7 @@ class AccessPermissionCatalog
             ['routes' => ['dashboard.global.etiquetadoras', 'dashboard_etiquetadora', 'etiquetadora.dashboard'], 'permission' => 'ver dashboard etiquetadoras'],
             ['routes' => ['assistant-chat.index', 'assistant-chat.store', 'assistant-chat.destroy', 'assistant-chat.conversations.show', 'assistant-chat.conversations.destroy', 'assistant-chat.artifact'], 'permission' => 'usar asistente ia'],
 
-            ['routes' => ['admin.users.index', 'admin.users.edit'], 'methods' => ['GET'], 'permission' => 'gestionar usuarios'],
+            ['routes' => ['admin.users.index', 'admin.users.edit', 'admin.users.presence'], 'methods' => ['GET'], 'permission' => 'gestionar usuarios'],
             ['routes' => ['admin.users.store', 'admin.users.update', 'admin.users.destroy', 'admin.users.permissions.update'], 'permission' => 'gestionar usuarios'],
             ['routes' => ['admin.alert-recipients.index'], 'methods' => ['GET'], 'permission' => 'gestionar usuarios'],
             ['routes' => ['admin.alert-recipients.store', 'admin.alert-recipients.update', 'admin.alert-recipients.destroy'], 'permission' => 'gestionar usuarios'],

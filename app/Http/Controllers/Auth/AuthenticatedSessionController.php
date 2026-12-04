@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\UserPresence;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,13 +42,14 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, UserPresence $presence): RedirectResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
         $request->session()->put('auth_session_version', (int) $request->user()->session_version);
+        $presence->touch($request->user(), $request->session()->getId());
 
         $request->session()->forget('url.intended');
 

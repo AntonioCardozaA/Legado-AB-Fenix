@@ -204,6 +204,7 @@ Route::prefix('pasteurizadora')->group(function () {
         ->controller(AdminUserController::class)
         ->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('/presencia', 'presence')->name('presence');
             Route::post('/', 'store')->name('store');
             Route::get('/{user}/editar', 'edit')->name('edit');
             Route::put('/{user}', 'update')->name('update');

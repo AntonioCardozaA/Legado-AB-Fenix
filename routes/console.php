@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\UserPresence;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -7,6 +8,10 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Schedule::call(fn () => app(UserPresence::class)->prune())
+    ->daily()
+    ->name('prune-user-presence');
 
 Schedule::command('elongaciones:send-reminders')
     ->dailyAt(config('elongacion-alerts.schedule_time', '09:00'))

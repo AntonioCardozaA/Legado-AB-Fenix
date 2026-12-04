@@ -1107,5 +1107,6 @@ document.addEventListener('visibilitychange', function () {
 </script>
 @endif
 
+@include('layouts.partials.user-presence')
 </body>
 </html>

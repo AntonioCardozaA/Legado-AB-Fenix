@@ -19,10 +19,13 @@ use Spatie\Permission\Models\Role;
 
 class AdminUserController extends Controller
 {
+    private const USERS_PER_PAGE = 25;
+
     public function index(Request $request): View|\Illuminate\Http\Response
     {
         $filters = $this->filtersFromRequest($request);
         $users = User::query()
+            ->withOnlineStatus()
             ->with(['roles', 'permissions'])
             ->when($filters['search'] !== '', function ($query) use ($filters) {
                 $search = $filters['search'];
@@ -47,7 +50,7 @@ class AdminUserController extends Controller
             ->orderByDesc('activo')
             ->orderBy('name')
             ->orderBy('id')
-            ->paginate(25)
+            ->paginate(self::USERS_PER_PAGE)
             ->withQueryString();
 
         $data = [
@@ -61,6 +64,27 @@ class AdminUserController extends Controller
                 ->header('Vary', 'X-Directory-Fragment')->header('Cache-Control', 'private, no-store');
         }
         return view('admin.users.index', $data);
+    }
+
+    public function presence(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'max:'.self::USERS_PER_PAGE],
+            'ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+        ]);
+
+        $users = User::query()
+            ->select(['id', 'ultimo_acceso'])
+            ->withOnlineStatus()
+            ->whereIntegerInRaw('id', $validated['ids'])
+            ->get()
+            ->map(fn (User $user): array => [
+                'id' => $user->id,
+                'online' => (bool) $user->is_online,
+                'last_login' => $user->ultimo_acceso?->toIso8601String(),
+            ]);
+
+        return response()->json(['users' => $users])->header('Cache-Control', 'private, no-store');
     }
 
     public function edit(Request $request, User $user): View

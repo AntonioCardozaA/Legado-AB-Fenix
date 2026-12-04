@@ -1,5 +1,5 @@
 @php($activeFilters = array_filter($filters, fn ($value) => $value !== ''))
-<section id="userDirectory" data-directory-url="{{ route('admin.users.index') }}" tabindex="-1" aria-label="Directorio de usuarios">
+<section id="userDirectory" data-directory-url="{{ route('admin.users.index') }}" data-presence-url="{{ route('admin.users.presence', absolute: false) }}" tabindex="-1" aria-label="Directorio de usuarios">
     <p id="directory-status" class="sr-only" role="status" aria-live="polite"></p>
         <div>
             <form action="{{ route('admin.users.index') }}" method="GET" class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4" data-auto-filter-form data-user-directory-filter>
@@ -69,7 +69,7 @@
                 @else
                     <div class="divide-y divide-slate-100">
                         @foreach($users as $managedUser)
-                            <a href="{{ route('admin.users.edit', array_merge(['user' => $managedUser], $activeFilters)) }}" class="group block min-w-0 px-4 py-3 transition hover:bg-slate-50 sm:px-4">
+                            <a href="{{ route('admin.users.edit', array_merge(['user' => $managedUser], $activeFilters)) }}" data-presence-user="{{ $managedUser->id }}" class="group block min-w-0 px-4 py-3 transition hover:bg-slate-50 sm:px-4">
                                 <div class="grid gap-3 xl:grid-cols-[minmax(0,1.4fr),minmax(0,1fr),auto] xl:items-center">
                                     <div class="flex min-w-0 items-center gap-3">
                                         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-slate-600">
@@ -90,9 +90,19 @@
                                             <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Rol</div>
                                             <div class="break-words font-medium text-blue-700 [overflow-wrap:anywhere]">{{ $roleOptions[$managedUser->primary_role] ?? $managedUser->role_label }}</div>
                                         </div>
-                                        <div class="col-span-2 sm:col-span-1 lg:col-span-2">
+                                        <div class="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-3 lg:col-span-2">
                                             <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $managedUser->activo ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
                                                 <span class="mr-1.5">●</span>{{ $managedUser->activo ? 'Activo' : 'Inactivo' }}
+                                            </span>
+                                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $managedUser->is_online ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+                                                <span class="mr-1.5" aria-hidden="true">●</span>
+                                                <span data-presence-state>{{ $managedUser->is_online ? 'En línea' : 'Desconectado' }}</span>
+                                            </span>
+                                        </div>
+                                        <div class="col-span-2 sm:col-span-3 lg:col-span-2">
+                                            <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Último ingreso</div>
+                                            <span class="text-slate-700" data-last-login="{{ $managedUser->ultimo_acceso?->toIso8601String() }}">
+                                                {{ $managedUser->ultimo_acceso?->format('d/m/Y H:i T') ?? 'Sin registro' }}
                                             </span>
                                         </div>
                                     </div>
