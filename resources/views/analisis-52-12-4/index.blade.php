@@ -105,6 +105,76 @@
     .lef-action.secondary { background: #f8fafc; color: #334155 !important; border-color: #cbd5e1; box-shadow: none; }
     .lef-action.on-dark { background: var(--lef-navy); color: #fff !important; border-color: var(--lef-navy); box-shadow: 0 12px 24px rgba(31, 35, 72, 0.18); }
     .lef-action.on-dark:hover { background: #111827; border-color: #111827; box-shadow: 0 16px 28px rgba(31, 35, 72, 0.24); }
+    .lef-export-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        min-width: min(100%, 305px);
+        min-height: 68px;
+        padding: 9px 12px 9px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        color: var(--lef-navy) !important;
+        text-align: left;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+    .lef-export-action::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4px;
+        background: #16a34a;
+    }
+    .lef-export-action:hover {
+        border-color: #86efac;
+        box-shadow: 0 13px 24px rgba(22, 101, 52, 0.14);
+        transform: translateY(-2px);
+    }
+    .lef-export-action:focus-visible {
+        outline: 3px solid rgba(30, 64, 175, 0.24);
+        outline-offset: 3px;
+    }
+    .lef-export-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 auto;
+        border-radius: 12px;
+        background: #dcfce7;
+        color: #15803d;
+        font-size: 1.3rem;
+    }
+    .lef-export-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+    .lef-export-eyebrow {
+        color: #15803d;
+        font-size: 0.64rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        line-height: 1.1;
+        text-transform: uppercase;
+    }
+    .lef-export-title { color: var(--lef-navy); font-size: 0.91rem; font-weight: 900; line-height: 1.2; }
+    .lef-export-meta { color: #64748b; font-size: 0.72rem; font-weight: 700; line-height: 1.2; }
+    .lef-export-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        flex: 0 0 auto;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: var(--lef-blue);
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+    .lef-export-action:hover .lef-export-arrow { background: var(--lef-blue); color: #fff; }
     .lef-equipment-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .lef-equipment-switch .lef-action:focus-visible { outline: 2px solid var(--lef-blue); outline-offset: 2px; }
     .lef-lines {
@@ -290,6 +360,7 @@
         .lef-header { align-items: stretch; border-radius: 18px; }
         .lef-title-wrap { align-items: flex-start; }
         .lef-action { width: 100%; }
+        .lef-export-action { width: 100%; min-width: 0; }
         .lef-equipment-switch .lef-action { flex: 1 1 auto; width: auto; }
         .lef-panel-header { align-items: stretch; }
         .lef-lines { margin-inline: -0.25rem; padding-inline: 0.25rem; }
@@ -335,8 +406,14 @@
         @if($canManage)
             <button class="lef-action on-dark" type="button" data-toggle-import><i class="fas fa-file-import"></i>Importar datos 52-12-4</button>
         @endif
-        <a class="lef-action secondary" href="{{ route($routePrefix.'export') }}">
-            <i class="fas fa-file-excel"></i>Descargar Excel de todas las líneas
+        <a class="lef-export-action" href="{{ route($routePrefix.'export') }}" aria-label="Descargar reporte Excel de todas las líneas">
+            <span class="lef-export-icon" aria-hidden="true"><i class="fas fa-file-excel"></i></span>
+            <span class="lef-export-copy">
+                <span class="lef-export-eyebrow">Exportar reporte</span>
+                <span class="lef-export-title">Excel de todas las líneas</span>
+                <span class="lef-export-meta">Consolidado {{ now()->year - 1 }}–{{ now()->year }} · XLSX</span>
+            </span>
+            <span class="lef-export-arrow" aria-hidden="true"><i class="fas fa-arrow-down"></i></span>
         </a>
     </div>
 

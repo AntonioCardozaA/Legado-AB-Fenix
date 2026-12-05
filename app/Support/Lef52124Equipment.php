@@ -34,11 +34,18 @@ enum Lef52124Equipment: string
 
     public function matchesMachine(string $name): bool
     {
-        $term = match ($this) {
-            self::Lavadora => 'lavadora',
-            self::Pasteurizadora => 'pasteurizador',
+        $normalized = Str::lower(Str::ascii($name));
+        $terms = match ($this) {
+            self::Lavadora => ['lavadora'],
+            self::Pasteurizadora => ['pasteuriz', 'pasteriz'],
         };
 
-        return str_contains(Str::lower(Str::ascii($name)), $term);
+        foreach ($terms as $term) {
+            if (str_contains($normalized, $term)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

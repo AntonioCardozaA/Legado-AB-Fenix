@@ -134,7 +134,7 @@ class DashboardPasteurizadoraTest extends TestCase
         try {
             $book->getActiveSheet()->setTitle('Máquinas')->fromArray([
                 ['Máquina', '1 - 52 SEM', '2 - 12 SEM', '3 - 4 SEM'],
-                ['PASTEURIZADOR DE BOTELLAS', 3.25, 1.5, 0.5],
+                ['PASTERIZADOR TUNEL', 3.25, 1.5, 0.5],
                 ['TRANSPORTADOR', 5, 2, 1],
             ]);
             $book->createSheet()->setTitle('Partes')->fromArray([
@@ -183,7 +183,7 @@ class DashboardPasteurizadoraTest extends TestCase
             'href="'.route('pasteurizadora.lef52124.index').'"',
         ], false);
         $this->getJson(route('pasteurizadora.lef52124.data', ['scope' => 'all']))
-            ->assertOk()->assertJsonPath('machines.1.name', 'PASTEURIZADOR DE BOTELLAS');
+            ->assertOk()->assertJsonPath('machines.1.name', 'PASTERIZADOR TUNEL');
         $this->getJson(route('pasteurizadora.lef52124.periods', ['scope' => 'all']))
             ->assertOk()->assertJsonCount(1, 'items')->assertJsonPath('items.0.id', $import->id);
         $this->getJson(route('pasteurizadora.lef52124.trend.washer-machine', ['linea_id' => $pasteurizadora->id]))
@@ -207,9 +207,16 @@ class DashboardPasteurizadoraTest extends TestCase
         $export = $this->get(route('pasteurizadora.lef52124.export'))->assertOk();
         $exportBook = IOFactory::load($export->baseResponse->getFile()->getPathname());
         try {
-            $sheet = $exportBook->getSheetByName('Pasteurizadora 52 semanas');
-            $row = collect($sheet->toArray())->first(fn ($row) => $row[0] === 'P-03' && $row[3] === '2026-10-31');
-            $this->assertEquals(3.25, $row[4]);
+            foreach ([
+                'Pasteurizadora 52 semanas' => 3.25,
+                'Pasteurizadora 12 semanas' => 1.5,
+                'Pasteurizadora 4 semanas' => 0.5,
+            ] as $sheetName => $expectedValue) {
+                $sheet = $exportBook->getSheetByName($sheetName);
+                $row = collect($sheet->toArray())->first(fn ($row) => $row[0] === 'P-03' && $row[3] === '2026-10-31');
+                $this->assertNotNull($row, "No se encontró la fila de P-03 en {$sheetName}.");
+                $this->assertEquals($expectedValue, $row[4], "Valor LEF incorrecto en {$sheetName}.");
+            }
         } finally {
             $exportBook->disconnectWorksheets();
         }
