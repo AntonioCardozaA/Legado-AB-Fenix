@@ -42,28 +42,9 @@
 
     .historico-header-content {
         display: flex;
-        flex-direction: column;
-        gap: 18px;
+        align-items: center;
+        gap: 16px;
         width: 100%;
-    }
-
-    .historico-back-link {
-        width: fit-content;
-        min-height: 44px;
-        padding: 10px 17px !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 12px !important;
-        color: #1e3a5f !important;
-        background: rgba(255, 255, 255, 0.78) !important;
-        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .historico-back-link:hover {
-        transform: translateX(-3px);
-        border-color: #60a5fa !important;
-        background: #ffffff !important;
-        box-shadow: 0 8px 16px rgba(37, 99, 235, 0.12);
     }
 
     .historico-title-row {
@@ -94,6 +75,7 @@
         font-weight: 800;
         letter-spacing: -0.025em;
         line-height: 1.15;
+        overflow-wrap: anywhere;
     }
 
     /* SELECTOR DE LAVADORAS */
@@ -1387,14 +1369,7 @@
     {{-- HEADER --}}
     <div class="historico-page-header mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="historico-header-content">
-            <a href="{{ route('lavadora.dashboard') }}" 
-               class="historico-back-link inline-flex w-full items-center justify-center gap-2 sm:w-auto">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                          d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                </svg>
-                <span class="font-medium">Volver</span>
-            </a>
+            <x-lavadora-dashboard-back-link />
             <div class="historico-title-row">
                 <span class="historico-title-icon" aria-hidden="true">
                     <i class="fas fa-chart-bar"></i>

@@ -102,6 +102,7 @@
     .hero-actions {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 0.75rem;
         min-width: 0;
     }
@@ -507,7 +508,7 @@
             font-size: 0.8rem;
         }
 
-        .hero-actions a,
+        .hero-actions .create-action,
         .filter-actions button,
         .filter-actions a {
             width: 100%;
@@ -567,10 +568,7 @@
             </div>
 
             <div class="hero-actions">
-                <a href="{{ route('lavadora.dashboard') }}" class="create-action create-action--secondary">
-                    <i class="fas fa-arrow-left"></i>
-                    Volver al menú
-                </a>
+                <x-lavadora-dashboard-back-link label="Volver al menú" />
                 @if(auth()->user()?->canAccessLavadoraCosts())
                     <a href="{{ route('admin.costos.index') }}" class="create-action create-action--success">
                         <i class="fas fa-sliders"></i>

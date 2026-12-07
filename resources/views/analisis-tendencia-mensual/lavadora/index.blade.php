@@ -1493,15 +1493,8 @@
 <div class="analysis-page max-w-7xl mx-auto px-4 py-8">
     {{-- Header Industrial --}}
     <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-6">
-        <div>
-            <a href="{{ route('lavadora.dashboard') }}" 
-               class="responsive-action responsive-action--secondary mb-4">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                          d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                </svg>
-                <span class="font-medium">Volver</span>
-            </a>
+        <div class="flex items-center gap-4">
+            <x-lavadora-dashboard-back-link />
             <h1 class="analysis-title text-2xl font-bold text-gray-800 flex items-center gap-2">
                 <i class="fas fa-chart-bar text-blue-600"></i>
                 {{ $tituloAnalisis }}
