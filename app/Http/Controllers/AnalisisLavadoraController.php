@@ -1575,7 +1575,7 @@ private function procesarMantenimientoAutomaticoSafely(AnalisisLavadora $analisi
         ]);
 
         // Construir la consulta
-        $query = AnalisisLavadora::with(['linea', 'componente'])
+        $query = AnalisisLavadora::with(['linea', 'componente', 'usuario'])
             ->where('linea_id', $request->linea_id)
             ->where('reductor', $request->reductor);
 

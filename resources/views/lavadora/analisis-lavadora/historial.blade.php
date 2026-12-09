@@ -371,6 +371,14 @@
                                         </div>
                                         <p class="history-value font-medium text-gray-800">{{ $item->lado ?? 'N/A' }}</p>
                                     </div>
+
+                                    <div class="history-info-box bg-gradient-to-br" style="background: linear-gradient(to bottom right, rgba(31, 35, 72, 0.05), white); border-color: rgba(31, 35, 72, 0.2); border-width: 1px; border-style: solid; border-radius: 0.75rem; padding: 1rem;">
+                                        <div class="flex min-w-0 items-center gap-2 mb-2">
+                                            <i class="fas fa-user-check flex-shrink-0" style="color: rgb(31, 35, 72);"></i>
+                                            <span class="text-xs font-semibold uppercase tracking-wider" style="color: rgb(31, 35, 72);">Responsable</span>
+                                        </div>
+                                        <p class="history-value font-medium text-gray-800">{{ $item->usuario?->name ?? 'Usuario no registrado' }}</p>
+                                    </div>
                                 </div>
 
                                 {{-- Actividad con estilo mejorado --}}
