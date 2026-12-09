@@ -933,17 +933,9 @@
 
 <div class="historico-container">
     {{-- HEADER --}}
-    <div class="flex justify-between items-center mb-6">
-        <div>
-            <a href="{{ route('lavadora.dashboard') }}" 
-               class="inline-flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900 
-                      bg-gray-100 hover:bg-gray-200 rounded-lg transition-all duration-300 mb-4">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                          d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                </svg>
-                <span class="font-medium">Volver</span>
-            </a>
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <x-lavadora-dashboard-back-link />
             <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
                 <i class="fas fa-chart-bar text-blue-600"></i>
                 Planes de Accion

@@ -119,19 +119,13 @@
 <div class="max-w-7xl mx-auto py-8 px-4">
     <div class="mb-8">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
-            <a href="{{ route('lavadora.dashboard') }}"
-               class="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 rounded-lg transition-all duration-300 group w-fit">
-                <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                </svg>
-                <span class="font-medium">Volver</span>
-            </a>
-            <div>
-                <h1 class="text-3xl font-bold text-gray-800 flex items-center gap-3">
+            <div class="flex items-center gap-4">
+                <x-lavadora-dashboard-back-link />
+                <h1 class="text-xl sm:text-3xl font-bold text-gray-800 flex items-center gap-3">
                     <i class="fas fa-history text-blue-600"></i>
                     Historial de elongaciones
                 </h1>
-            </div>      
+            </div>
             <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 @if(auth()->user()?->hasRole(\App\Models\User::ROLE_ADMIN))
                     <a href="{{ route('elongaciones.alertas-whatsapp.index') }}"
