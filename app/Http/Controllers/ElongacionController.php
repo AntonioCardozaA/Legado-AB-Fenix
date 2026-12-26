@@ -36,12 +36,26 @@ class ElongacionController extends Controller
 
     public function index(Request $request)
     {
+        $fechas = $request->validate([
+            'fecha_desde' => ['nullable', 'date_format:Y-m-d'],
+            'fecha_hasta' => [
+                'nullable',
+                'date_format:Y-m-d',
+                ...($request->filled('fecha_desde') ? ['after_or_equal:fecha_desde'] : []),
+            ],
+        ], [], [
+            'fecha_desde' => 'fecha inicial',
+            'fecha_hasta' => 'fecha final',
+        ]);
+        $desde = $fechas['fecha_desde'] ?? null;
+        $hasta = $fechas['fecha_hasta'] ?? null;
         $query = Elongacion::query();
 
         $hasLineaFilter = $request->filled('linea');
         $hasEstadoFilter = $request->filled('estado');
         $hasProveedorFilter = $request->filled('proveedor');
         $hasCicloFilter = $request->filled('cadena_ciclo_id');
+        $sinFiltros = !$hasLineaFilter && !$hasEstadoFilter && !$hasProveedorFilter && !$hasCicloFilter && !$desde && !$hasta;
 
         if ($hasLineaFilter) {
             $query->porLinea($request->linea);
@@ -59,11 +73,11 @@ class ElongacionController extends Controller
             $query->where('cadena_ciclo_id', $request->cadena_ciclo_id);
         }
 
-        if (!$hasLineaFilter && !$hasEstadoFilter && !$hasProveedorFilter && !$hasCicloFilter) {
-            $ultimosIds = Elongacion::latestForCurrentActiveCycles()
-                ->pluck('id');
-
-            $query->whereIn('id', $ultimosIds);
+        if ($desde) {
+            $query->where('created_at', '>=', CarbonImmutable::parse($desde)->startOfDay());
+        }
+        if ($hasta) {
+            $query->where('created_at', '<', CarbonImmutable::parse($hasta)->addDay()->startOfDay());
         }
 
         $latestAlertableRecordIds = Elongacion::latestForCurrentActiveCycles(
@@ -74,12 +88,42 @@ class ElongacionController extends Controller
             ->values()
             ->all();
 
-        $elongaciones = (clone $query)
-            ->with('cadenaCiclo')
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+        $solicitaFragmento = $request->header('X-Elongaciones-Historial') === '1';
+        if ($hasLineaFilter && ($solicitaFragmento || $request->boolean('historial'))) {
+            $elongaciones = $query
+                ->with('cadenaCiclo')
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->paginate(15)
+                ->withQueryString()
+                ->appends('historial', 1);
+
+            if ($solicitaFragmento) {
+                return response()->view('elongaciones.partials.historial', compact('elongaciones', 'latestAlertableRecordIds'))
+                    ->header('X-Elongaciones-Historial', '1')
+                    ->header('Cache-Control', 'private, no-store');
+            }
+
+            return view('elongaciones.index', [
+                'elongaciones' => $elongaciones,
+                'latestAlertableRecordIds' => $latestAlertableRecordIds,
+                'lineaHistorial' => (string) $request->linea,
+            ]);
+        }
+
+        $totalRegistros = $sinFiltros ? count($latestAlertableRecordIds) : $query->count();
+        $registrosPorLinea = $query
+            ->when($sinFiltros, fn ($builder) => $builder->delCicloActivoActual())
+            ->select([
+                'id', 'linea', 'cadena_ciclo_id', 'created_at', 'paso_inicial', 'hodometro', 'proveedor',
+                'bombas_porcentaje', 'vapor_porcentaje', 'bombas_promedio', 'vapor_promedio',
+            ])
+            ->with('cadenaCiclo:id,proveedor')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->groupLimit(12, 'linea')
+            ->get()
+            ->groupBy('linea');
 
         $ciclos = collect();
 
@@ -90,10 +134,13 @@ class ElongacionController extends Controller
         }
 
         return view('elongaciones.index', [
-            'elongaciones' => $elongaciones,
+            'totalRegistros' => $totalRegistros,
             'ciclos' => $ciclos,
             'latestAlertableRecordIds' => $latestAlertableRecordIds,
             'lineas' => array_keys(Elongacion::PASOS_INICIALES),
+            'registrosPorLinea' => $registrosPorLinea,
+            'desde' => $desde,
+            'hasta' => $hasta,
         ]);
     }
 

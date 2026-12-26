@@ -402,13 +402,14 @@ class Elongacion extends Model
 
     public function getRevisionDaysRemainingAttribute(): ?int
     {
-        if (!$this->revision_due_at) {
+        $dueAt = $this->revision_due_at;
+        if (!$dueAt) {
             return null;
         }
 
         $today = CarbonImmutable::now($this->revisionTimezone())->startOfDay();
 
-        return $today->diffInDays($this->revision_due_at, false);
+        return $today->diffInDays($dueAt, false);
     }
 
     public function getRevisionNeedsAlertAttribute(): bool
@@ -435,11 +436,11 @@ class Elongacion extends Model
 
     public function getRevisionStatusLabelAttribute(): ?string
     {
-        if (!$this->revision_needs_alert) {
+        $daysRemaining = $this->revision_days_remaining;
+        if ($daysRemaining === null || $daysRemaining > $this->revisionLeadDays()) {
             return null;
         }
 
-        $daysRemaining = $this->revision_days_remaining;
 
         return match (true) {
             $daysRemaining > 1 => "Faltan {$daysRemaining} dias",
