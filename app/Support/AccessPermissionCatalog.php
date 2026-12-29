@@ -142,7 +142,7 @@ class AccessPermissionCatalog
                     ],
                     User::PERMISSION_CAPTURE_PASTEURIZADORA_EXCENTRICOS => [
                         'label' => 'Captura de Lubricador',
-                        'description' => 'Acceso exclusivo a revisiones de excentricos, rodajas y pistas.',
+                        'description' => 'Acceso exclusivo a revisiones de excentricos, anillas, rodajas y pistas.',
                     ],
                     'crear analisis pasteurizadora' => [
                         'label' => 'Crear',

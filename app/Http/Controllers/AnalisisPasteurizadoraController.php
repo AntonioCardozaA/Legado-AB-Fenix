@@ -68,7 +68,7 @@ class AnalisisPasteurizadoraController extends Controller
             return;
         }
 
-        abort(403, 'Este acceso solo permite registrar excentricos, rodajas y pistas de Pasteurizadoras.');
+        abort(403, 'Este acceso solo permite registrar excentricos, anillas, rodajas y pistas de Pasteurizadoras.');
     }
 
     private function lubricadorIndexParameters(mixed $lineaId, string $componente): array
@@ -826,7 +826,7 @@ class AnalisisPasteurizadoraController extends Controller
             if (!$this->isLubricadorComponent($componente)) {
                 return redirect()
                     ->route($this->routeName('excentricos.index'))
-                    ->with('error', 'Este acceso solo permite capturar excentricos, rodajas y pistas.');
+                    ->with('error', 'Este acceso solo permite capturar excentricos, anillas, rodajas y pistas.');
             }
 
             $componente = strtoupper(trim($componente));

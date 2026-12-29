@@ -163,6 +163,7 @@ class RoleAccessTest extends TestCase
             ->assertOk()
             ->assertSee('Revisiones de Lubricador')
             ->assertSee('Seleccionar componente a revisar')
+            ->assertSee('Anillas (Ventanas-Cortinas)')
             ->assertDontSee('Rodajas')
             ->assertSee('Pistas')
             ->assertSee($linea->nombre)
@@ -205,14 +206,15 @@ class RoleAccessTest extends TestCase
                 'modulo' => 1,
                 'componente' => 'ANILLAS',
             ]))
-            ->assertRedirect($exclusiveRoute);
+            ->assertOk()
+            ->assertSee('Capturar Anillas (Ventanas-Cortinas)');
 
         $this->actingAs($user)
             ->post(route('logout'))
             ->assertRedirect('/');
     }
 
-    public function test_lubricador_can_store_excentricos_without_order_number_and_rejects_other_components(): void
+    public function test_lubricador_can_store_excentricos_and_anillas_without_order_number(): void
     {
         $linea = Linea::create([
             'nombre' => 'P-03',
@@ -262,7 +264,7 @@ class RoleAccessTest extends TestCase
             ->assertSee('Piezas revisadas')
             ->assertSee('REVISION DE EXCENTRICOS POR CAPTURISTA');
 
-        $this->actingAs($user)->post(
+        $response = $this->actingAs($user)->post(
             route('pasteurizadora.analisis-pasteurizadora.store-quick'),
             [
                 'linea_id' => $linea->id,
@@ -272,15 +274,23 @@ class RoleAccessTest extends TestCase
                 'lado' => 'VAPOR',
                 'fecha_analisis' => now()->toDateString(),
                 'estado' => AnalisisPasteurizadora::ESTADO_BUENO,
-                'actividad' => 'Intento de registrar otro componente',
+                'actividad' => 'Revision de anillas por capturista',
                 'componentes_revisados' => json_encode([1]),
             ]
-        )->assertForbidden();
+        );
 
-        $this->assertDatabaseMissing('analisis_pasteurizadora', [
+        $response->assertSessionHasNoErrors()
+            ->assertRedirect(route('pasteurizadora.analisis-pasteurizadora.excentricos.index', [
+                'linea_id' => $linea->id,
+                'componente' => 'ANILLAS',
+            ]));
+
+        $this->assertDatabaseHas('analisis_pasteurizadora', [
             'linea_id' => $linea->id,
             'componente' => 'ANILLAS',
-            'actividad' => 'INTENTO DE REGISTRAR OTRO COMPONENTE',
+            'actividad' => 'REVISION DE ANILLAS POR CAPTURISTA',
+            'numero_orden' => null,
+            'usuario_id' => $user->id,
         ]);
     }
 
@@ -301,7 +311,7 @@ class RoleAccessTest extends TestCase
             ->assertSee('Captura de Lubricador');
     }
 
-    public function test_lubricador_captures_rodajas_and_pistas_with_separate_details_and_global_numbers(): void
+    public function test_lubricador_captures_anillas_rodajas_and_pistas_with_separate_details_and_global_numbers(): void
     {
         $linea = Linea::create(['nombre' => 'P-06', 'activo' => true]);
         $otraLinea = Linea::create(['nombre' => 'P-07', 'activo' => true]);
@@ -309,7 +319,7 @@ class RoleAccessTest extends TestCase
         $this->assertSame('Lubricador', $user->role_label);
         $this->actingAs($user);
 
-        foreach (['RODAJAS' => [31, 32], 'PISTAS' => [61, 64]] as $codigo => [$inicio, $fin]) {
+        foreach (['ANILLAS' => [76, 80], 'RODAJAS' => [31, 32], 'PISTAS' => [61, 64]] as $codigo => [$inicio, $fin]) {
             $nombre = AnalisisPasteurizadora::COMPONENTES_LUBRICADOR[$codigo];
             $indexUrl = route('pasteurizadora.analisis-pasteurizadora.excentricos.index', [
                 'linea_id' => $linea->id, 'componente' => $codigo,
@@ -402,7 +412,10 @@ class RoleAccessTest extends TestCase
 
         $this->get(route('pasteurizadora.analisis-pasteurizadora.excentricos.index', [
             'linea_id' => $linea->id, 'componente' => 'ANILLAS',
-        ]))->assertForbidden();
+        ]))->assertOk()
+            ->assertViewHas('componenteSeleccionado', 'ANILLAS')
+            ->assertSee('Anillas (Ventanas-Cortinas)')
+            ->assertSee('Capturar revision');
     }
 
     public function test_other_roles_keep_their_existing_pasteurizadora_views(): void

@@ -104,6 +104,7 @@ class AnalisisPasteurizadora extends Model
 
     public const COMPONENTES_LUBRICADOR = [
         self::COMPONENTE_EXCENTRICOS => 'Excentricos',
+        'ANILLAS' => 'Anillas (Ventanas-Cortinas)',
         'RODAJAS' => 'Rodajas',
         'PISTAS' => 'Pistas',
     ];
