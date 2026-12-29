@@ -114,7 +114,7 @@ class AnalisisPasteurizadora extends Model
 
     const PASTEURIZADORES = [
         'P-03' => ['tipo' => 'sencillo', 'modulos' => 9],
-        'P-04' => ['tipo' => 'sencillo', 'modulos' => 12],
+        'P-04' => ['tipo' => 'sencillo', 'modulos' => 13],
         'P-05' => ['tipo' => 'sencillo', 'modulos' => 9],
         'P-06' => ['tipo' => 'doble', 'modulos' => 16],
         'P-07' => ['tipo' => 'doble', 'modulos' => 16],

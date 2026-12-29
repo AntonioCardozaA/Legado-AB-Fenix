@@ -14,7 +14,7 @@ class PasteurizadoraNumeracionTest extends TestCase
         foreach (['P-03', 'P-05', 'P-08', 'P-09', 'P-10', 'P-12', 'P-13', 'P-14'] as $linea) {
             yield $linea => [$linea, 9, ['ANILLAS' => 3, 'EXCENTRICOS' => 2, 'PISTAS' => 2, 'PLACAS_PERNO' => 3]];
         }
-        yield 'P-04' => ['P-04', 12, ['ANILLAS' => 3, 'EXCENTRICOS' => 2, 'PISTAS' => 2, 'PLACAS_PERNO' => 3]];
+        yield 'P-04' => ['P-04', 13, ['ANILLAS' => 3, 'EXCENTRICOS' => 2, 'PISTAS' => 2, 'PLACAS_PERNO' => 3]];
         foreach (['P-06', 'P-07', 'P-11'] as $linea) {
             yield $linea => [$linea, 16, ['ANILLAS' => 5, 'EXCENTRICOS' => 2, 'PISTAS' => 4, 'PLACAS_PERNO' => 5, 'RODAJAS' => 2]];
         }
@@ -43,6 +43,13 @@ class PasteurizadoraNumeracionTest extends TestCase
         $this->assertSame([], PasteurizadoraNumeracion::numeros('P-03', 'RODAJAS', 1));
         $this->assertSame([], PasteurizadoraNumeracion::numeros('P-03', 'ANILLAS', 0));
         $this->assertSame([], PasteurizadoraNumeracion::numeros('P-03', 'ANILLAS', 10));
+    }
+
+    public function test_brazo_de_torsion_de_p04_aplica_hasta_el_modulo_12(): void
+    {
+        $this->assertSame(12, \App\Models\AnalisisPasteurizadora::getCantidadBrazosTorsionPorLinea('P-04'));
+        $this->assertSame([1], PasteurizadoraNumeracion::numeros('P-04', 'BRAZO_TORSION', 12));
+        $this->assertSame([], PasteurizadoraNumeracion::numeros('P-04', 'BRAZO_TORSION', 13));
     }
 
     public function test_rechaza_una_seleccion_mixta_sin_aceptarla_parcialmente(): void

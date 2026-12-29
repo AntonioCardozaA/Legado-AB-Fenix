@@ -148,7 +148,7 @@ class PasteurizadoraNumeracionTest extends TestCase
         $this->assertSame([34, 35], $registro->componentes_revisados_lista);
         $this->assertSame([36], AnalisisPasteurizadora::getComponentesPendientes($linea->id, 12, 'ANILLAS', 'VAPOR', 'SUPERIOR'));
         $historico = HistoricoRevisados::actualizarDesdePasteurizadora($linea, 'ANILLAS');
-        $this->assertEquals(36, $historico->cantidad_total);
+        $this->assertEquals(39, $historico->cantidad_total);
         $this->assertEquals(2, $historico->cantidad_revisada);
         $this->assertSame([1, 2, 3], AnalisisPasteurizadora::getComponentesPendientes($linea->id, 1, 'ANILLAS', 'VAPOR', 'SUPERIOR'));
     }
