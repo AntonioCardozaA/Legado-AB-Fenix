@@ -66,31 +66,104 @@ class ElongacionCycleTest extends TestCase
         $primeroL04 = $this->crearElongacion($cicloL04, [
             'linea' => 'L-04',
             'hodometro' => 100,
+            'bombas_promedio' => 173.25,
+            'vapor_promedio' => 174.50,
             'created_at' => now()->subDays(2),
         ]);
         $ultimoL04 = $this->crearElongacion($cicloL04, [
             'linea' => 'L-04',
             'hodometro' => 200,
+            'proveedor' => 'Proveedor de la medición',
+            'bombas_promedio' => 174.00,
+            'bombas_porcentaje' => 0.58,
+            'vapor_promedio' => 173.50,
+            'vapor_porcentaje' => 0.29,
             'created_at' => now()->subDay(),
         ]);
         $ultimoL05 = $this->crearElongacion($cicloL05, [
             'linea' => 'L-05',
             'hodometro' => 300,
+            'proveedor' => null,
             'created_at' => now(),
         ]);
 
         $response = $this->actingAs(User::factory()->withRole(User::ROLE_TECNICO)->create())
             ->get(route('elongaciones.index'));
 
-        $response->assertOk();
+        $response->assertOk()
+            ->assertViewHas('totalRegistros', 2)
+            ->assertDontSee('<table class="elongaciones-table">', false)
+            ->assertSee('id="elongaciones-history-dialog"', false);
 
-        $paginator = $response->viewData('elongaciones');
-        $ids = $paginator->getCollection()->pluck('id');
+        $registrosPorLinea = $response->viewData('registrosPorLinea');
+        $this->assertEquals([$ultimoL04->id, $primeroL04->id], $registrosPorLinea['L-04']->modelKeys());
+        $this->assertSame($ultimoL05->id, $registrosPorLinea['L-05']->first()->id);
+        $response->assertSee('images/icono-maquina-cover.png')->assertSeeInOrder([
+            'Bombas', '0.58%', 'Base', '1.00 mm', 'Rev.', '+0.75 mm',
+            'Vapor', '0.29%', 'Base', '0.50 mm', 'Rev.', '-1.00 mm',
+            'Hodómetro actual', '2:00 h', 'Proveedor de la medición', 'Última medición',
+            'Hodómetro actual', '3:00 h', 'Proveedor B', 'Última medición',
+        ]);
+    }
 
-        $this->assertCount(2, $ids);
-        $this->assertFalse($ids->contains($primeroL04->id));
-        $this->assertTrue($ids->contains($ultimoL04->id));
-        $this->assertTrue($ids->contains($ultimoL05->id));
+    public function test_index_date_range_applies_to_the_history_and_caps_the_trend_per_line(): void
+    {
+        $linea = $this->crearLinea('L-04');
+        $ciclo = $this->crearCiclo('L-04', 1, 'Proveedor A', ['linea_id' => $linea->id]);
+        $this->crearElongacion($ciclo, ['created_at' => '2026-10-24 23:59:59']);
+        $primera = $this->crearElongacion($ciclo, ['created_at' => '2026-10-25 00:00:00']);
+        for ($hora = 1; $hora <= 11; $hora++) {
+            $this->crearElongacion($ciclo, ['created_at' => sprintf('2026-10-25 %02d:00:00', $hora)]);
+        }
+        $ultima = $this->crearElongacion($ciclo, ['created_at' => '2026-10-25 23:59:59']);
+        $this->crearElongacion($ciclo, ['created_at' => '2026-10-26 00:00:00']);
+
+        $response = $this->actingAs(User::factory()->withRole(User::ROLE_TECNICO)->create())
+            ->get(route('elongaciones.index', ['fecha_desde' => '2026-10-25', 'fecha_hasta' => '2026-10-25']));
+
+        $response->assertOk()->assertViewHas('totalRegistros', 13);
+        $tendencia = $response->viewData('registrosPorLinea')['L-04'];
+        $this->assertCount(12, $tendencia);
+        $this->assertSame($ultima->id, $tendencia->first()->id);
+        $this->assertNotContains($primera->id, $tendencia->modelKeys());
+    }
+
+    public function test_machine_card_history_paginates_only_measurements_for_its_line_and_filters(): void
+    {
+        $linea = $this->crearLinea('L-04');
+        $otraLinea = $this->crearLinea('L-05');
+        $ciclo = $this->crearCiclo('L-04', 1, 'Proveedor A', ['linea_id' => $linea->id]);
+        $otroCiclo = $this->crearCiclo('L-05', 1, 'Proveedor A', ['linea_id' => $otraLinea->id]);
+        $this->crearElongacion($otroCiclo, ['created_at' => '2026-10-25 12:00:00']);
+        $this->crearElongacion($ciclo, ['created_at' => '2026-10-26 12:00:00']);
+        $primera = $this->crearElongacion($ciclo, ['created_at' => '2026-10-25 00:00:00']);
+        for ($hora = 1; $hora <= 15; $hora++) {
+            $this->crearElongacion($ciclo, ['created_at' => sprintf('2026-10-25 %02d:00:00', $hora)]);
+        }
+
+        $this->actingAs(User::factory()->withRole(User::ROLE_TECNICO)->create());
+        $filtros = ['linea' => 'L-04', 'fecha_hasta' => '2026-10-25', 'proveedor' => 'Proveedor A'];
+        $headers = ['X-Elongaciones-Historial' => '1'];
+
+        $primeraPagina = $this->get(route('elongaciones.index', $filtros), $headers)
+            ->assertOk()
+            ->assertHeader('X-Elongaciones-Historial', '1')
+            ->assertViewIs('elongaciones.partials.historial');
+        $historial = $primeraPagina->viewData('elongaciones');
+        $this->assertSame(16, $historial->total());
+        $this->assertSame(['L-04'], $historial->getCollection()->pluck('linea')->unique()->values()->all());
+
+        $this->get($historial->nextPageUrl(), $headers)
+            ->assertOk()
+            ->assertViewHas('elongaciones', fn ($pagina) => $pagina->total() === 16
+                && $pagina->getCollection()->modelKeys() === [$primera->id]);
+
+        $this->get($historial->nextPageUrl())
+            ->assertOk()
+            ->assertSeeText('Historial de mediciones de L-04')
+            ->assertSee('<table class="elongaciones-table">', false)
+            ->assertDontSee('id="elongaciones-history-dialog"', false)
+            ->assertViewHas('elongaciones', fn ($pagina) => $pagina->getCollection()->modelKeys() === [$primera->id]);
     }
 
     public function test_index_highlights_only_the_latest_visible_record_when_revision_is_close_to_due(): void
@@ -144,12 +217,15 @@ class ElongacionCycleTest extends TestCase
         $response = $this->actingAs(User::factory()->withRole(User::ROLE_TECNICO)->create())
             ->get(route('elongaciones.index', ['linea' => 'L-05']));
 
-        $response->assertOk();
+        $panel = $response->assertOk()->getContent();
+        $historial = $this->get(route('elongaciones.index', ['linea' => 'L-05', 'historial' => 1]), ['X-Elongaciones-Historial' => '1'])
+            ->assertOk()
+            ->getContent();
 
-        $html = $response->getContent();
-
-        $this->assertSame(1, substr_count($html, 'data-elongacion-alert="overdue"'));
-        $this->assertStringContainsString('Vencida por 5 dias', $html);
+        $this->assertSame(1, substr_count($panel, 'data-elongacion-alert="overdue"'));
+        $this->assertStringContainsString('Vencida por 5 dias', $panel);
+        $this->assertSame(1, substr_count($historial, 'data-elongacion-alert="overdue"'));
+        $this->assertStringContainsString('Vencida por 5 dias', $historial);
     }
 
     public function test_index_does_not_show_revision_alerts_for_closed_cycles_after_new_cycle_is_active(): void
